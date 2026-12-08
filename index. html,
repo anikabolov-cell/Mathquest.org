@@ -1,0 +1,125 @@
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MathQuest – Fun Practice!</title>
+<style>
+  body { font-family: 'Comic Sans MS', cursive, sans-serif; background: #cdeeff;
+         text-align: center; margin: 0; padding: 20px; color: #23506b; }
+  h1 { color: #ff7043; }
+  .calc { max-width: 320px; margin: 20px auto; background: #fff; border-radius: 15px;
+          padding: 15px; box-shadow: 0 4px 10px rgba(0,0,0,.15); }
+  .calc input { width: 100%; font-size: 24px; padding: 8px; text-align: right;
+                border: 2px solid #ffd54f; border-radius: 8px; box-sizing: border-box; }
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .keys button { font-size: 20px; padding: 12px; border: none; border-radius: 8px;
+                 background: #4fc3f7; cursor: pointer; }
+  .keys button:hover { background: #29b6f6; }
+  .quiz { max-width: 400px; margin: 20px auto; background: #fffbe6; padding: 15px;
+          border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,.15); }
+  #hidden { display: none; max-width: 720px; margin: 20px auto; background: #333;
+            color: #eee; padding: 15px; border-radius: 10px; text-align: left; }
+  #hidden iframe { width: 100%; height: 360px; border: none; border-radius: 8px; }
+  #hidden input { padding: 8px; width: 65%; border-radius: 6px; border: none; }
+  #hidden button { padding: 8px 12px; border-radius: 6px; border: none;
+                   background: #ff7043; color: #fff; cursor: pointer; }
+  #hidden a { color: #81d4fa; }
+</style>
+</head>
+<body>
+
+<h1>🔢 MathQuest! 🔢</h1>
+<p>Welcome, math explorer! Practice your skills below.</p>
+
+<!-- Disguise: a working calculator -->
+<div class="calc">
+  <input id="display" readonly placeholder="0">
+  <div class="keys">
+    <button onclick="press('7')">7</button><button onclick="press('8')">8</button>
+    <button onclick="press('9')">9</button><button onclick="press('/')">÷</button>
+    <button onclick="press('4')">4</button><button onclick="press('5')">5</button>
+    <button onclick="press('6')">6</button><button onclick="press('*')">×</button>
+    <button onclick="press('1')">1</button><button onclick="press('2')">2</button>
+    <button onclick="press('3')">3</button><button onclick="press('-')">−</button>
+    <button onclick="press('0')">0</button><button onclick="press('.')">.</button>
+    <button onclick="equals()">=</button><button onclick="press('+')">+</button>
+  </div>
+</div>
+
+<!-- Disguise: a working math quiz -->
+<div class="quiz">
+  <h2>✏️ Quick Quiz</h2>
+  <p id="question"></p>
+  <input id="answer" type="number" placeholder="Your answer">
+  <button onclick="check()">Check</button>
+  <p id="feedback">⭐</p>
+</div>
+
+<!-- Hidden section: press Ctrl+Shift+Y to reveal -->
+<div id="hidden">
+  <h2>Hidden Zone</h2>
+
+  <p><strong>YouTube:</strong> paste a video ID or full URL below</p>
+  <input id="ytUrl" placeholder="e.g. dQw4w9WgXcQ">
+  <button onclick="loadYT()">Load video</button>
+  <iframe id="ytFrame" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+
+  <p><strong>Search:</strong> (opens in a new tab, since Google blocks embedding)</p>
+  <input id="searchBox" placeholder="Search...">
+  <button onclick="doSearch()">Go</button>
+
+  <p><strong>Games:</strong> (open in new tabs — most block iframes)</p>
+  <ul>
+    <li><a href="https://www.coolmathgames.com" target="_blank">Cool Math Games</a></li>
+    <li><a href="https://play2048.co" target="_blank">2048</a></li>
+    <li><a href="https://slither.io" target="_blank">Slither.io</a></li>
+    <li><a href="https://geometr.io/" target="_blank">Geometrio</a></li>
+  </ul>
+</div>
+
+<script>
+// --- Calculator ---
+let expr = '';
+const display = document.getElementById('display');
+function press(k) { expr += k; display.value = expr; }
+function equals() {
+  try { expr = String(eval(expr)); display.value = expr; } catch { display.value = 'Oops!'; }
+  expr = '';
+}
+
+// --- Quiz ---
+let a, b;
+function newQ() {
+  a = Math.floor(Math.random() * 12) + 1;
+  b = Math.floor(Math.random() * 12) + 1;
+  document.getElementById('question').textContent = `What is ${a} × ${b}?`;
+}
+function check() {
+  const ans = document.getElementById('answer').value;
+  document.getElementById('feedback').textContent =
+    Number(ans) === a * b ? '🎉 Correct! Great job!' : 'Try again! 💪';
+  if (Number(ans) === a * b) newQ();
+}
+newQ();
+
+// --- Secret toggle: Ctrl+Shift+Y ---
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'y') {
+    const h = document.getElementById('hidden');
+    h.style.display = h.style.display === 'block' ? 'none' : 'block';
+  }
+});
+
+// --- Hidden zone features ---
+function loadYT() {
+  let v = document.getElementById('ytUrl').value.trim();
+  const m = v.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);
+  if (m) v = m[1];
+  document.getElementById('ytFrame').src = `https://www.youtube-nocookie.com/embed/${v}`;
+}
+function doSearch() {
+  window.open('https://duckduckgo.com/?q=' +
+    encodeURIComponent(document.getElementById('searchBox').value), '_blank');
+}
+</script>
+</body>
+</html>
